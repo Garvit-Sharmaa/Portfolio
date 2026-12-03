@@ -87,7 +87,7 @@
       "Stripe"
     ],
     "results": "Secure multi-tenant isolation with real-time sync capabilities.",
-    "github": "https://github.com/Garvit-Sharmaa",
+    "github": "https://github.com/Garvit-Sharmaa/Nexura-Saas-Solution",
     "status": "Deployed",
     "hotPath": "Real-time dashboard updates are pushed via WebSockets to the frontend, while heavy data ingestion tasks from Google Sheets are offloaded to Redis-backed BullMQ workers.",
     "postMortem": "Managing WebSocket connections across multiple active tenants required robust room isolation to prevent data leakage.",

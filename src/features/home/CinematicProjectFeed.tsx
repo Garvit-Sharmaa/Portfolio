@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { ArrowUpRight, ChevronLeft, ChevronRight, ChevronDown } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, ChevronDown, Network } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import projectsData from "@/content/projects.json";
 import type { Project } from "@/types";
@@ -310,7 +310,7 @@ const FILTERS: FilterKey[] = ["ALL", "AI/ML", "FULL STACK"];
 
 const ITEMS_PER_PAGE = 6;
 
-export default function CinematicProjectFeed() {
+export default function CinematicProjectFeed({ onOpenGraph }: { onOpenGraph?: () => void }) {
   const [activeFilter, setActiveFilter] = useState<FilterKey>("ALL");
   const [sortBy, setSortBy] = useState<"latest" | "az">("latest");
   const [page, setPage] = useState(1);
@@ -413,16 +413,29 @@ export default function CinematicProjectFeed() {
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={() => setSortBy((prev) => (prev === "latest" ? "az" : "latest"))}
-            className="hidden md:flex items-center gap-2 cursor-pointer hover:opacity-90 transition-opacity"
-            style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.1em", color: "rgba(255,255,255,0.3)", textTransform: "uppercase", background: "none", border: "none", padding: 0 }}
-          >
-            Sort by
-            <span style={{ color: "rgba(255,255,255,0.6)" }}>{sortBy === "latest" ? "Latest" : "A–Z"}</span>
-            <ChevronDown size={12} style={{ color: "rgba(255,255,255,0.4)" }} />
-          </button>
+          <div className="flex items-center gap-5">
+            {onOpenGraph && (
+              <button
+                type="button"
+                onClick={onOpenGraph}
+                className="flex items-center gap-2 px-3 py-1.5 border border-white/10 hover:border-[#E53E3E]/60 hover:text-white text-white/60 transition-colors cursor-pointer"
+                style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", background: "rgba(255,255,255,0.02)" }}
+              >
+                <Network size={12} style={{ color: "#E53E3E" }} />
+                Graph View
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setSortBy((prev) => (prev === "latest" ? "az" : "latest"))}
+              className="hidden md:flex items-center gap-2 cursor-pointer hover:opacity-90 transition-opacity"
+              style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.1em", color: "rgba(255,255,255,0.3)", textTransform: "uppercase", background: "none", border: "none", padding: 0 }}
+            >
+              Sort by
+              <span style={{ color: "rgba(255,255,255,0.6)" }}>{sortBy === "latest" ? "Latest" : "A–Z"}</span>
+              <ChevronDown size={12} style={{ color: "rgba(255,255,255,0.4)" }} />
+            </button>
+          </div>
         </div>
 
         {/* ─── PROJECT CARDS GRID ──────────────────────────────────────────── */}

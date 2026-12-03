@@ -40,16 +40,16 @@ export default function SpatialCanvas() {
   const selectedProject = useMemo(() => nodes.find(n => n.slug === selectedSlug) || null, [nodes, selectedSlug]);
 
   const edges = useMemo(() => {
+    const seen = new Set<string>();
     const newEdges: { x1: number; y1: number; x2: number; y2: number }[] = [];
     nodes.forEach((node) => {
       const related = getRelated(node.slug);
       related.forEach((relProj) => {
         const targetNode = nodes.find((n) => n.slug === relProj.slug);
         if (targetNode) {
-          const edgeExists = newEdges.some(
-            (e) => (e.x1 === node.x && e.x2 === targetNode.x) || (e.x1 === targetNode.x && e.x2 === node.x)
-          );
-          if (!edgeExists) {
+          const edgeKey = [node.slug, targetNode.slug].sort().join("::");
+          if (!seen.has(edgeKey)) {
+            seen.add(edgeKey);
             newEdges.push({ x1: node.x, y1: node.y, x2: targetNode.x, y2: targetNode.y });
           }
         }
@@ -89,7 +89,7 @@ export default function SpatialCanvas() {
 
       <motion.div
         drag
-        dragConstraints={containerRef}
+        dragConstraints={{ left: -800, right: 1600, top: -800, bottom: 1600 }}
         dragElastic={0.1}
         dragMomentum={false}
         style={{ x: springX, y: springY, willChange: "transform" }}
@@ -137,9 +137,9 @@ export default function SpatialCanvas() {
               </div>
               
               {/* Node label */}
-              <div className={`mt-4 absolute top-full opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap border px-3 py-1 text-xs font-mono ${
+              <div className={`mt-3 absolute top-full opacity-75 group-hover:opacity-100 transition-opacity whitespace-nowrap border px-3 py-1 text-xs font-mono ${
                 node.status === "Archived"
-                  ? "bg-background border-dashed border-surface2 text-foreground/40"
+                  ? "bg-background border-dashed border-surface2 text-foreground/50"
                   : "bg-surface1 border-border-subtle text-foreground"
               }`} aria-hidden="true">
                 {node.title} {node.status === "Archived" && "(Legacy)"}

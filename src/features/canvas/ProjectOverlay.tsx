@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import FocusLock from "react-focus-lock";
 import type { Project } from "@/types";
@@ -87,6 +88,13 @@ function OverlayContent({ project, onClose }: { project: Project; onClose: () =>
                   >
                     [VIEW_SOURCE]
                   </a>
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    onClick={onClose}
+                    className="font-mono text-xs text-accent hover:text-white transition-colors"
+                  >
+                    [FULL_CASE_STUDY]
+                  </Link>
                 </div>
                 <h2 id="overlay-title" className="text-3xl font-bold tracking-tighter uppercase text-foreground">
                   {project.title}

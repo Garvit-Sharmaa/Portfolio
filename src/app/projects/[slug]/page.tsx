@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Code2, Activity, Zap, AlertTriangle, ShieldCheck, Lightbulb, GitBranch, BarChart2, CheckCircle2, XCircle } from "lucide-react";
 import projectsData from "@/content/projects.json";
 import RelatedProjects from "@/features/projects/RelatedProjects";
+import ArchitectureDiagram from "@/features/projects/ArchitectureDiagram";
 
 export function generateStaticParams() {
     return projectsData.map((project) => ({
@@ -106,6 +107,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                                 {project.solution}
                             </p>
                         </section>
+
+                        {/* 2.5 Visual Architecture Blueprint */}
+                        <ArchitectureDiagram slug={project.slug} />
 
                         {/* 3. Decision Log */}
                         {project.decisions && project.decisions.length > 0 && (

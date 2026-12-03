@@ -7,6 +7,13 @@ import { processQuery, type AIResponse } from "@/lib/intelligenceEngine";
 import type { ChatMessage } from "@/types";
 import { useRouter } from "next/navigation";
 
+const STARTER_PROMPTS = [
+  "Tell me about Keystra",
+  "Why should I hire Garvit?",
+  "What did you build with Redis?",
+  "Tell me about Ad-Astra",
+];
+
 export default function IntelligenceChat() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -33,14 +40,14 @@ export default function IntelligenceChat() {
     }
   }, [messages, isTyping]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || isTyping) return;
+  const sendQuery = async (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || isTyping) return;
 
     const userMessage: ChatMessage = {
       id: Date.now().toString(),
       role: "user",
-      content: input.trim(),
+      content: trimmed,
     };
 
     setMessages(prev => [...prev, userMessage]);
@@ -71,6 +78,11 @@ export default function IntelligenceChat() {
     } finally {
       setIsTyping(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await sendQuery(input);
   };
 
   return (
@@ -182,6 +194,21 @@ export default function IntelligenceChat() {
                   )}
                 </motion.div>
               ))}
+
+              {messages.length <= 1 && !isTyping && (
+                <div className="pl-8 pt-1 flex flex-wrap gap-2">
+                  {STARTER_PROMPTS.map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => sendQuery(prompt)}
+                      className="px-2.5 py-1.5 text-[11px] font-mono text-foreground/70 bg-surface2/80 border border-border-subtle hover:border-accent/50 hover:text-accent rounded-lg transition-colors cursor-pointer text-left"
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {isTyping && (
                 <motion.div

@@ -401,7 +401,7 @@ export default function Home() {
               <AnimatePresence mode="wait">
                 {activeView === "hero" && <CinematicHero key="hero" onNavigate={(view) => setActiveView(view as ActiveView)} />}
                 {activeView === "about" && <CinematicAbout key="about" />}
-                {activeView === "projects" && <CinematicProjectFeed key="projects" />}
+                {activeView === "projects" && <CinematicProjectFeed key="projects" onOpenGraph={() => setShowGraph(true)} />}
                 {activeView === "capabilities" && <CinematicCapabilities key="capabilities" />}
                 {activeView === "achievements" && <CinematicAchievements key="achievements" />}
                 {activeView === "contact" && <CinematicContact key="contact" />}
@@ -411,15 +411,23 @@ export default function Home() {
         )}
 
         {booted && showGraph && (
-          <Suspense fallback={<div className="text-industrial-orange font-mono p-8">MOUNTING_CANVAS...</div>}>
-            <button 
-              onClick={() => setShowGraph(false)}
-              className="absolute top-8 right-8 z-50 font-mono text-xs text-foreground/50 hover:text-industrial-orange uppercase border border-border-subtle bg-surface1 px-4 py-2 pointer-events-auto"
-            >
-              [ RETURN_TO_FEED ]
-            </button>
-            <SpatialCanvas />
-          </Suspense>
+          <div className="fixed inset-0 z-[70] bg-background">
+            <Suspense fallback={<div className="text-industrial-orange font-mono p-8">MOUNTING_CANVAS...</div>}>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowGraph(false);
+                  if (typeof window !== "undefined" && window.location.search) {
+                    window.history.replaceState(null, "", "/#projects");
+                  }
+                }}
+                className="fixed top-6 right-6 md:top-8 md:right-8 z-[80] font-mono text-xs text-foreground/70 hover:text-accent uppercase border border-border-subtle bg-surface1/90 backdrop-blur-md px-4 py-2 pointer-events-auto cursor-pointer transition-colors"
+              >
+                [ RETURN_TO_WORK ]
+              </button>
+              <SpatialCanvas />
+            </Suspense>
+          </div>
         )}
       </ErrorBoundary>
     </main>
