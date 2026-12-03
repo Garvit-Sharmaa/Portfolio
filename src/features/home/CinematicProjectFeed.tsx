@@ -146,7 +146,7 @@ function PromptKitMockup({ brandColor = "#E53E3E" }: { brandColor?: string }) {
   return (
     <div className="w-full h-full bg-[#0d0d0d] flex flex-col overflow-hidden">
       <div className="flex items-center gap-1.5 px-3 py-2 bg-[#1a1a1a] border-b border-white/5">
-        <div className="w-2 h-2 rounded-full bg-[#E53E3E]/60" />
+        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: brandColor, opacity: 0.6 }} />
         <div className="w-2 h-2 rounded-full bg-white/20" />
         <div className="w-2 h-2 rounded-full bg-white/20" />
         <div className="flex-1 mx-3 bg-white/5 rounded text-[7px] text-white/30 px-2 py-0.5">promptkit / benchmark</div>
@@ -157,7 +157,11 @@ function PromptKitMockup({ brandColor = "#E53E3E" }: { brandColor?: string }) {
         <div className="w-2/5 border-r border-white/5 p-3 flex flex-col gap-1">
           <div className="text-[7px] text-white/40 uppercase tracking-widest mb-1">Strategies</div>
           {["Zero-shot", "Few-shot 3x", "Chain-of-Thought", "Tree-of-Thought", "Role Prompt"].map((s, i) => (
-            <div key={s} className={`text-[7px] px-2 py-1 rounded flex justify-between ${i === 2 ? "bg-[#E53E3E]/10 text-[#E53E3E]" : "text-white/40"}`}>
+            <div
+              key={s}
+              className="text-[7px] px-2 py-1 rounded flex justify-between"
+              style={i === 2 ? { backgroundColor: `${brandColor}1a`, color: brandColor } : { color: "rgba(255,255,255,0.4)" }}
+            >
               <span>{s}</span>
               {i === 2 && <span>+38%</span>}
             </div>
@@ -172,7 +176,7 @@ function PromptKitMockup({ brandColor = "#E53E3E" }: { brandColor?: string }) {
               <div className="flex-1 bg-white/5 rounded-full h-1.5">
                 <div
                   className="h-1.5 rounded-full"
-                  style={{ width: String(pct), backgroundColor: highlight ? "#E53E3E" : "rgba(255,255,255,0.15)" }}
+                  style={{ width: String(pct), backgroundColor: highlight ? brandColor : "rgba(255,255,255,0.15)" }}
                 />
               </div>
               <div className="text-[6px] text-white/40">{pct}</div>
@@ -259,11 +263,11 @@ function StudySyncMockup({ brandColor = "#E53E3E" }: { brandColor?: string }) {
   return (
     <div className="w-full h-full bg-[#0d0d0d] flex flex-col overflow-hidden">
       <div className="flex items-center gap-1.5 px-3 py-2 bg-[#1a1a1a] border-b border-white/5">
-        <div className="w-2 h-2 rounded-full bg-[#E53E3E]/60" />
+        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: brandColor, opacity: 0.6 }} />
         <div className="w-2 h-2 rounded-full bg-white/20" />
         <div className="w-2 h-2 rounded-full bg-white/20" />
         <div className="flex-1 mx-3 bg-white/5 rounded text-[7px] text-white/30 px-2 py-0.5">studysync.app / room-191</div>
-        <div className="text-[7px] text-[#E53E3E] font-bold">● REC</div>
+        <div className="text-[7px] font-bold" style={{ color: brandColor }}>● REC</div>
       </div>
       <div className="flex flex-1 overflow-hidden">
         {/* Editor */}
@@ -273,8 +277,8 @@ function StudySyncMockup({ brandColor = "#E53E3E" }: { brandColor?: string }) {
             <span className="text-green-400">E2E Encrypted</span>
           </div>
           <div className="flex-1 bg-white/[0.02] rounded p-2 text-[6px] text-white/60 leading-relaxed font-mono">
-            <span className="text-[#E53E3E]"># System Architecture</span><br/><br/>
-            The core engine uses <span className="bg-[#E53E3E]/20 text-white px-1">Yjs CRDTs</span> for real-time document syncing. 
+            <span style={{ color: brandColor }}># System Architecture</span><br/><br/>
+            The core engine uses <span className="text-white px-1" style={{ backgroundColor: `${brandColor}33` }}>Yjs CRDTs</span> for real-time document syncing. 
             <br/><br/>
             We are also using <span className="relative">LiveKit SFU<span className="absolute -top-3 -right-2 bg-blue-500 text-white px-1 py-0.5 rounded text-[4px]">Alex</span></span> for WebRTC video routing to support up to 100 users.
           </div>
@@ -283,7 +287,7 @@ function StudySyncMockup({ brandColor = "#E53E3E" }: { brandColor?: string }) {
         <div className="w-1/3 flex flex-col gap-2 p-2 bg-black/20">
           <div className="bg-white/5 rounded flex flex-col items-center justify-center p-2 border border-white/5">
             <div className="text-[12px] font-mono text-white font-bold tracking-widest">24:59</div>
-            <div className="text-[5px] text-[#E53E3E] uppercase mt-1">Pomodoro Sync</div>
+            <div className="text-[5px] uppercase mt-1" style={{ color: brandColor }}>Pomodoro Sync</div>
           </div>
           <div className="flex-1 flex flex-col gap-1">
              <div className="flex-1 bg-[#1a1a1a] rounded border border-white/10 relative overflow-hidden">
@@ -304,16 +308,25 @@ const MOCKUPS = [AdAstraMockup, TypeForgeMockup, PromptKitMockup, NexuraMockup, 
 
 const FILTERS: FilterKey[] = ["ALL", "AI/ML", "FULL STACK"];
 
+const ITEMS_PER_PAGE = 6;
+
 export default function CinematicProjectFeed() {
   const [activeFilter, setActiveFilter] = useState<FilterKey>("ALL");
+  const [sortBy, setSortBy] = useState<"latest" | "az">("latest");
   const [page, setPage] = useState(1);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  const filtered = activeFilter === "ALL"
-    ? projectsData
-    : projectsData.filter((p) => PROJECT_CATEGORIES[p.id]?.filter === activeFilter);
+  const filtered = (activeFilter === "ALL"
+    ? [...projectsData]
+    : projectsData.filter((p) => PROJECT_CATEGORIES[p.id]?.filter === activeFilter)
+  ).sort((a, b) => (sortBy === "az" ? a.title.localeCompare(b.title) : b.id - a.id));
 
-  const totalPages = 3;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedProjects = filtered.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
 
   return (
     <motion.div
@@ -325,7 +338,7 @@ export default function CinematicProjectFeed() {
       className="absolute inset-0 w-full overflow-y-auto overflow-x-hidden text-white pointer-events-auto"
       style={{ paddingTop: "120px", paddingBottom: "120px" }}
     >
-      <div className="relative z-10 max-w-7xl mx-auto" style={{ paddingLeft: "44px", paddingRight: "44px" }}>
+      <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-11">
 
         {/* ─── SECTION HEADER ─────────────────────────────────────────────── */}
         <div className="mb-16" style={{ maxWidth: "520px" }}>
@@ -371,8 +384,12 @@ export default function CinematicProjectFeed() {
           <div className="flex items-center gap-6">
             {FILTERS.map((f) => (
               <button
+                type="button"
                 key={f}
-                onClick={() => setActiveFilter(f)}
+                onClick={() => {
+                  setActiveFilter(f);
+                  setPage(1);
+                }}
                 style={{
                   fontSize: "11px",
                   fontWeight: 600,
@@ -396,12 +413,16 @@ export default function CinematicProjectFeed() {
               </button>
             ))}
           </div>
-          <div className="hidden md:flex items-center gap-2"
-            style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.1em", color: "rgba(255,255,255,0.3)", textTransform: "uppercase" }}>
+          <button
+            type="button"
+            onClick={() => setSortBy((prev) => (prev === "latest" ? "az" : "latest"))}
+            className="hidden md:flex items-center gap-2 cursor-pointer hover:opacity-90 transition-opacity"
+            style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.1em", color: "rgba(255,255,255,0.3)", textTransform: "uppercase", background: "none", border: "none", padding: 0 }}
+          >
             Sort by
-            <span style={{ color: "rgba(255,255,255,0.6)" }}>Latest</span>
+            <span style={{ color: "rgba(255,255,255,0.6)" }}>{sortBy === "latest" ? "Latest" : "A–Z"}</span>
             <ChevronDown size={12} style={{ color: "rgba(255,255,255,0.4)" }} />
-          </div>
+          </button>
         </div>
 
         {/* ─── PROJECT CARDS GRID ──────────────────────────────────────────── */}
@@ -414,17 +435,19 @@ export default function CinematicProjectFeed() {
             transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
           >
-            {filtered.map((project, idx) => {
+            {paginatedProjects.map((project, idx) => {
               const MockupComponent = MOCKUPS[project.id - 1] ?? MOCKUPS[0];
               const category = PROJECT_CATEGORIES[project.id];
 
               return (
                 <motion.div
                   key={project.id}
+                  role="button"
+                  tabIndex={0}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4, delay: idx * 0.08, ease: [0.25, 0.46, 0.45, 0.94] }}
-                  className="group relative flex flex-col"
+                  className="group relative flex flex-col focus:outline-none focus-visible:ring-1 focus-visible:ring-[#E53E3E]"
                   style={{
                     backgroundColor: "#111111",
                     border: "1px solid rgba(255,255,255,0.07)",
@@ -438,6 +461,12 @@ export default function CinematicProjectFeed() {
                     ((e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.07)")
                   }
                   onClick={() => setSelectedProject(project as Project)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedProject(project as Project);
+                    }
+                  }}
                 >
                   {/* Preview Area */}
                   <div style={{ height: "200px", overflow: "hidden", borderBottom: "1px solid rgba(255,255,255,0.05)", position: "relative" }}>
@@ -477,7 +506,9 @@ export default function CinematicProjectFeed() {
                       fontSize: "13px", lineHeight: 1.6,
                       color: "rgba(255,255,255,0.5)", marginBottom: "16px", flexGrow: 1,
                     }}>
-                      {project.solution.slice(0, 110)}...
+                      {project.solution.length > 110
+                        ? `${project.solution.slice(0, 110).trimEnd()}...`
+                        : project.solution}
                     </p>
 
                     {/* Tech Stack */}
@@ -527,6 +558,7 @@ export default function CinematicProjectFeed() {
                           href={project.github}
                           target="_blank"
                           rel="noopener noreferrer"
+                          aria-label={`View ${project.title} on GitHub`}
                           onClick={(e) => e.stopPropagation()}
                           style={{
                             color: "rgba(255,255,255,0.4)",
@@ -554,54 +586,63 @@ export default function CinematicProjectFeed() {
         </AnimatePresence>
 
         {/* ─── PAGINATION ──────────────────────────────────────────────────── */}
-        <div className="flex items-center justify-center gap-4 mt-12">
-          <button
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            style={{
-              width: "28px", height: "28px", border: "1px solid rgba(255,255,255,0.15)",
-              background: "none", color: "rgba(255,255,255,0.5)", cursor: "pointer",
-              display: "flex", alignItems: "center", justifyContent: "center",
-            }}
-          >
-            <ChevronLeft size={14} />
-          </button>
-
-          {[1, 2, 3].map((n) => (
+        {totalPages > 1 && (
+          <div className="flex items-center justify-center gap-4 mt-12">
             <button
-              key={n}
-              onClick={() => setPage(n)}
+              type="button"
+              aria-label="Previous page"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
               style={{
-                fontSize: "12px", fontWeight: 600,
-                color: page === n ? "#E53E3E" : "rgba(255,255,255,0.3)",
-                background: "none", border: "none", cursor: "pointer",
-                minWidth: "24px", textAlign: "center",
-                transition: "color 0.2s",
+                width: "28px", height: "28px", border: "1px solid rgba(255,255,255,0.15)",
+                background: "none", color: "rgba(255,255,255,0.5)", cursor: "pointer",
+                display: "flex", alignItems: "center", justifyContent: "center",
               }}
             >
-              {String(n).padStart(2, "0")}
+              <ChevronLeft size={14} />
             </button>
-          ))}
 
-          <button
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            style={{
-              width: "28px", height: "28px", border: "1px solid rgba(255,255,255,0.15)",
-              background: "none", color: "rgba(255,255,255,0.5)", cursor: "pointer",
-              display: "flex", alignItems: "center", justifyContent: "center",
-            }}
-          >
-            <ChevronRight size={14} />
-          </button>
-        </div>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+              <button
+                type="button"
+                key={n}
+                onClick={() => setPage(n)}
+                style={{
+                  fontSize: "12px", fontWeight: 600,
+                  color: currentPage === n ? "#E53E3E" : "rgba(255,255,255,0.3)",
+                  background: "none", border: "none", cursor: "pointer",
+                  minWidth: "24px", textAlign: "center",
+                  transition: "color 0.2s",
+                }}
+              >
+                {String(n).padStart(2, "0")}
+              </button>
+            ))}
+
+            <button
+              type="button"
+              aria-label="Next page"
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              style={{
+                width: "28px", height: "28px", border: "1px solid rgba(255,255,255,0.15)",
+                background: "none", color: "rgba(255,255,255,0.5)", cursor: "pointer",
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
+        )}
 
       </div>
 
-      {selectedProject && (
-        <CinematicProjectModal
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-        />
-      )}
+      <AnimatePresence>
+        {selectedProject && (
+          <CinematicProjectModal
+            project={selectedProject}
+            onClose={() => setSelectedProject(null)}
+          />
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

@@ -24,7 +24,7 @@ export default function CinematicAbout() {
       className="absolute inset-0 z-10 w-full overflow-y-auto overflow-x-hidden pointer-events-auto text-white"
       style={{ paddingTop: "120px", paddingBottom: "120px" }}
     >
-      <div className="relative z-10 max-w-7xl mx-auto flex flex-col" style={{ paddingLeft: "44px", paddingRight: "44px" }}>
+      <div className="relative z-10 max-w-7xl mx-auto flex flex-col px-6 md:px-11">
         
         {/* Readability Backdrop to ensure cards stay readable over the portrait */}
         <div 
@@ -125,12 +125,15 @@ export default function CinematicAbout() {
                 </p>
               </div>
 
-              <button 
+              <a 
+                href="https://drive.google.com/file/d/1spINhHu2C2Ufdl3DQg7mZbBKE_aZ4oo4/view?usp=sharing"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="mt-8 self-start flex items-center gap-3 px-6 py-3 border border-white/10 hover:border-white/30 hover:bg-white/5 rounded transition-all"
                 style={{ fontSize: "9px", fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase" }}
               >
                 DOWNLOAD RESUME <Download size={12} className="text-[#E53E3E]" />
-              </button>
+              </a>
             </div>
 
             {/* COLUMN 2: What Drives Me */}

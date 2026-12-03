@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import FocusLock from "react-focus-lock";
 import type { Project } from "@/types";
-import { X, GitBranch, BarChart2, Lightbulb, Zap, ShieldCheck } from "lucide-react";
+import { X, GitBranch, BarChart2, Zap, ShieldCheck } from "lucide-react";
 interface ProjectOverlayProps {
   project: Project | null;
   onClose: () => void;
@@ -22,6 +22,14 @@ function OverlayContent({ project, onClose }: { project: Project; onClose: () =>
   const scrollRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ container: scrollRef });
   const scaleX = useSpring(scrollYProgress, { stiffness: 400, damping: 90 });
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
 
   return (
     <FocusLock returnFocus>

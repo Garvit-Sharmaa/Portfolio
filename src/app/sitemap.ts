@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 import projectsData from '@/content/projects.json';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://garvitbhardwaj.com';
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://garvitbhardwaj.com').replace(/\/+$/, '');
 
   const routes = [
     {

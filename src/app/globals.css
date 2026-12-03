@@ -4,6 +4,7 @@
   --background: #050505;
   --foreground: #FFFFFF;
   --industrial-orange: #E50000; /* Re-mapped to the aggressive Crimson Red */
+  --accent: #E53E3E;
   
   --success: #10B981;
   --warning: #F59E0B;
@@ -23,6 +24,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-industrial-orange: var(--industrial-orange);
+  --color-accent: var(--accent);
   
   --color-success: var(--success);
   --color-warning: var(--warning);

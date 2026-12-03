@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, Maximize2, ArrowUpRight } from "lucide-react";
 import type { Project } from "@/types";
 import Image from "next/image";
+import Link from "next/link";
 
 interface CinematicProjectModalProps {
   project: Project;
@@ -75,11 +76,13 @@ export default function CinematicProjectModal({ project, onClose }: CinematicPro
         padding: "2rem",
         pointerEvents: "auto"
       }}
-      onClick={(e) => e.stopPropagation()}
+      onClick={onClose}
     >
       <button
+        type="button"
+        aria-label="Close modal"
         onClick={onClose}
-        className="absolute top-6 right-6 md:top-8 md:right-8 text-white/50 hover:text-white transition-colors z-50 p-2"
+        className="absolute top-6 right-6 md:top-8 md:right-8 text-white/50 hover:text-white transition-colors z-50 p-2 cursor-pointer"
       >
         <X size={32} />
       </button>
@@ -135,14 +138,18 @@ export default function CinematicProjectModal({ project, onClose }: CinematicPro
               {images.length > 1 && (
                 <>
                   <button
+                    type="button"
+                    aria-label="Previous screenshot"
                     onClick={handlePrev}
-                    className="absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center rounded-full bg-black/50 border border-white/10 text-white/70 hover:text-white hover:bg-black/80 hover:border-white/30 backdrop-blur-md transition-all lg:opacity-0 lg:group-hover:opacity-100"
+                    className="absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center rounded-full bg-black/50 border border-white/10 text-white/70 hover:text-white hover:bg-black/80 hover:border-white/30 backdrop-blur-md transition-all lg:opacity-0 lg:group-hover:opacity-100 cursor-pointer"
                   >
                     <ChevronLeft size={24} />
                   </button>
                   <button
+                    type="button"
+                    aria-label="Next screenshot"
                     onClick={handleNext}
-                    className="absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center rounded-full bg-black/50 border border-white/10 text-white/70 hover:text-white hover:bg-black/80 hover:border-white/30 backdrop-blur-md transition-all lg:opacity-0 lg:group-hover:opacity-100"
+                    className="absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center rounded-full bg-black/50 border border-white/10 text-white/70 hover:text-white hover:bg-black/80 hover:border-white/30 backdrop-blur-md transition-all lg:opacity-0 lg:group-hover:opacity-100 cursor-pointer"
                   >
                     <ChevronRight size={24} />
                   </button>
@@ -155,16 +162,31 @@ export default function CinematicProjectModal({ project, onClose }: CinematicPro
               </div>
             </>
           ) : (
-            <div className="text-white/30 text-sm font-mono uppercase tracking-widest flex flex-col items-center gap-4">
-              <Maximize2 size={32} className="opacity-20" />
-              No images available
+            <div className="p-8 md:p-12 max-w-xl text-left space-y-6">
+              <div className="text-[10px] font-mono uppercase tracking-[0.2em]" style={{ color: brandColor }}>
+                System Architecture Brief
+              </div>
+              <div className="space-y-4">
+                <div>
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-white/40 mb-1">Problem</div>
+                  <p className="text-sm md:text-base text-white/80 leading-relaxed">{project.problem}</p>
+                </div>
+                <div>
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-white/40 mb-1">Hot Path</div>
+                  <p className="text-xs md:text-sm font-mono text-white/60 leading-relaxed bg-white/[0.03] border border-white/10 rounded p-4">{project.hotPath}</p>
+                </div>
+                <div>
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-white/40 mb-1">Outcome</div>
+                  <p className="text-sm text-white/80 leading-relaxed">{project.results}</p>
+                </div>
+              </div>
             </div>
           )}
         </div>
 
         {/* RIGHT: PROJECT INFO & EXPLANATION (35%) */}
         <div className="w-full lg:w-[35%] h-full flex flex-col bg-[#0f0f0f] relative">
-          <div className="p-8 lg:p-12 overflow-y-auto flex-1 custom-scrollbar">
+          <div className="p-8 lg:p-12 overflow-y-auto flex-1">
             
             {/* Header */}
             <div className="mb-12">
@@ -201,16 +223,26 @@ export default function CinematicProjectModal({ project, onClose }: CinematicPro
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.3 }}
-                  className="prose prose-invert prose-sm"
+                  className="text-sm"
                 >
                   {activeImage ? (
                     <p className="text-sm md:text-[15px] leading-relaxed text-white/70 font-light">
                       {activeImage.explanation}
                     </p>
                   ) : (
-                    <p className="text-sm leading-relaxed text-white/30 font-mono">
-                      Visual diagnostic data not found for this segment.
-                    </p>
+                    <div className="space-y-4">
+                      <p className="text-sm md:text-[15px] leading-relaxed text-white/70 font-light">
+                        {project.solution}
+                      </p>
+                      {project.postMortem && (
+                        <div className="pt-4 border-t border-white/10">
+                          <div className="text-[10px] font-mono uppercase tracking-widest text-white/40 mb-2">Post-Mortem</div>
+                          <p className="text-xs leading-relaxed text-white/50 font-mono">
+                            {project.postMortem}
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   )}
                 </motion.div>
               </AnimatePresence>
@@ -218,8 +250,23 @@ export default function CinematicProjectModal({ project, onClose }: CinematicPro
           </div>
 
           {/* Footer / CTA */}
-          {project.link && (
-            <div className="p-8 lg:p-12 border-t border-white/5 bg-black/20 mt-auto">
+          <div className="p-6 lg:p-8 border-t border-white/5 bg-black/20 mt-auto space-y-3">
+            <Link
+              href={`/projects/${project.slug}`}
+              onClick={onClose}
+              className="group flex items-center justify-between w-full p-4 border border-white/10 rounded hover:bg-white/5 transition-colors"
+            >
+              <span className="text-[11px] font-bold tracking-[0.15em] text-white uppercase">
+                Full Architecture Case Study
+              </span>
+              <div
+                className="w-8 h-8 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
+                style={{ backgroundColor: `${brandColor}20`, color: brandColor }}
+              >
+                <ArrowUpRight size={14} />
+              </div>
+            </Link>
+            {project.link && (
               <a
                 href={project.link}
                 target="_blank"
@@ -236,8 +283,8 @@ export default function CinematicProjectModal({ project, onClose }: CinematicPro
                   <Maximize2 size={14} />
                 </div>
               </a>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </motion.div>
     </motion.div>,

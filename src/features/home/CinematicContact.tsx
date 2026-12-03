@@ -19,7 +19,7 @@ export default function CinematicContact() {
       className="absolute inset-0 w-full overflow-y-auto overflow-x-hidden text-white pointer-events-auto"
       style={{ paddingTop: "120px", paddingBottom: "120px" }}
     >
-      <div className="relative z-10 max-w-7xl mx-auto flex flex-col" style={{ paddingLeft: "44px", paddingRight: "44px" }}>
+      <div className="relative z-10 max-w-7xl mx-auto flex flex-col px-6 md:px-11">
         
         {/* Readability Backdrop for right column to ensure text pops off the portrait */}
         <div 
@@ -98,7 +98,8 @@ export default function CinematicContact() {
 
                   const text = `Hi Garvit, I'm ${name} (${email}).\n\nSubject: ${subject}\n\n${message}`;
                   const encodedText = encodeURIComponent(text);
-                  window.open(`https://wa.me/919979172273?text=${encodedText}`, '_blank');
+                  window.open(`https://wa.me/919979172273?text=${encodedText}`, "_blank", "noopener,noreferrer");
+                  e.currentTarget.reset();
                 }}
               >
                 <div className="flex flex-col md:flex-row gap-6">
@@ -160,23 +161,23 @@ export default function CinematicContact() {
 
             {/* Info List */}
             <div className="flex flex-col gap-6 mb-12">
-              <div className="flex items-start gap-4 pb-6 border-b border-white/5">
+              <a href="mailto:garvitsharmaa015@gmail.com" className="flex items-start gap-4 pb-6 border-b border-white/5 hover:opacity-90 transition-opacity">
                 <Mail size={18} className="text-[#E53E3E] mt-1" />
                 <div>
                   <div style={{ fontSize: "11px", color: "rgba(255,255,255,0.4)", marginBottom: "2px" }}>Email</div>
                   <div style={{ fontSize: "13px", fontWeight: 500, color: "#fff", marginBottom: "4px" }}>garvitsharmaa015@gmail.com</div>
                   <div style={{ fontSize: "10px", color: "rgba(255,255,255,0.3)" }}>Best for detailed inquiries</div>
                 </div>
-              </div>
+              </a>
               
-              <div className="flex items-start gap-4 pb-6 border-b border-white/5">
+              <a href="tel:+919979172273" className="flex items-start gap-4 pb-6 border-b border-white/5 hover:opacity-90 transition-opacity">
                 <Phone size={18} className="text-[#E53E3E] mt-1" />
                 <div>
                   <div style={{ fontSize: "11px", color: "rgba(255,255,255,0.4)", marginBottom: "2px" }}>Phone</div>
                   <div style={{ fontSize: "13px", fontWeight: 500, color: "#fff", marginBottom: "4px" }}>+91 99791 72273</div>
                   <div style={{ fontSize: "10px", color: "rgba(255,255,255,0.3)" }}>Mon - Sat, 10AM - 6PM IST</div>
                 </div>
-              </div>
+              </a>
               
               <div className="flex items-start gap-4 pb-6 border-b border-white/5">
                 <MapPin size={18} className="text-[#E53E3E] mt-1" />
@@ -187,7 +188,12 @@ export default function CinematicContact() {
                 </div>
               </div>
               
-              <div className="flex items-start justify-between gap-4 pb-6 border-b border-white/5 group cursor-pointer">
+              <a
+                href="https://wa.me/919979172273?text=Hi%20Garvit%2C%20I%27d%20like%20to%20schedule%20a%2030-minute%20call%20to%20discuss%20a%20project."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-start justify-between gap-4 pb-6 border-b border-white/5 group cursor-pointer"
+              >
                 <div className="flex items-start gap-4">
                   <Briefcase size={18} className="text-[#E53E3E] mt-1" />
                   <div>
@@ -197,7 +203,7 @@ export default function CinematicContact() {
                   </div>
                 </div>
                 <ArrowRight size={16} className="text-white/20 group-hover:text-[#E53E3E] transition-colors mt-2" />
-              </div>
+              </a>
             </div>
 
             {/* Action Cards */}
@@ -211,8 +217,9 @@ export default function CinematicContact() {
                   I&apos;m currently open to full-time roles, freelance projects, and interesting collaborations.
                 </p>
                 <a 
-                  href="/resume.pdf" 
+                  href="https://drive.google.com/file/d/1spINhHu2C2Ufdl3DQg7mZbBKE_aZ4oo4/view?usp=sharing" 
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="flex items-center w-fit gap-2 text-[9px] font-bold tracking-[0.1em] text-[#E53E3E] cursor-pointer hover:text-white transition-colors"
                 >
                   DOWNLOAD RESUME <Download size={10} />
@@ -228,11 +235,11 @@ export default function CinematicContact() {
                   Feel free to reach out to me on any of these platforms.
                 </p>
                 <div className="flex items-center gap-6 text-white/40">
-                  <a href="https://github.com/Garvit-Sharmaa" target="_blank"><SiGithub size={16} className="hover:text-white cursor-pointer transition-colors" /></a>
-                  <a href="https://www.linkedin.com/in/garvit--bhardwaj" target="_blank"><FaLinkedin size={16} className="hover:text-white cursor-pointer transition-colors" /></a>
-                  <a href="https://x.com/" target="_blank"><SiX size={16} className="hover:text-white cursor-pointer transition-colors" /></a>
-                  <a href="https://leetcode.com/" target="_blank"><SiLeetcode size={16} className="hover:text-white cursor-pointer transition-colors" /></a>
-                  <a href="mailto:garvitsharmaa015@gmail.com"><Mail size={16} className="hover:text-white cursor-pointer transition-colors" /></a>
+                  <a href="https://github.com/Garvit-Sharmaa" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><SiGithub size={16} className="hover:text-white cursor-pointer transition-colors" /></a>
+                  <a href="https://www.linkedin.com/in/garvit--bhardwaj" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FaLinkedin size={16} className="hover:text-white cursor-pointer transition-colors" /></a>
+                  <a href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="X / Twitter"><SiX size={16} className="hover:text-white cursor-pointer transition-colors" /></a>
+                  <a href="https://leetcode.com/garvitsharma" target="_blank" rel="noopener noreferrer" aria-label="LeetCode"><SiLeetcode size={16} className="hover:text-white cursor-pointer transition-colors" /></a>
+                  <a href="mailto:garvitsharmaa015@gmail.com" aria-label="Email"><Mail size={16} className="hover:text-white cursor-pointer transition-colors" /></a>
                 </div>
               </div>
             </div>

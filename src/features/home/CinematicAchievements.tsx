@@ -1,10 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Award, Trophy, BrainCircuit } from "lucide-react";
+import Image from "next/image";
+import { Award, Trophy, BrainCircuit, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
-
-import { ArrowUpRight } from "lucide-react";
 
 type AchievementProps = {
   id: string;
@@ -104,10 +103,13 @@ function AchievementCard({ title, issuer, date, description, icon, image, link, 
           {image && (
             <div className="mt-6 border border-white/10 rounded-md overflow-hidden relative group">
               <div className="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-colors duration-300 z-10 pointer-events-none" />
-              <img 
-                src={image} 
-                alt={`${title} Certificate`} 
-                className="w-full h-auto object-cover opacity-80 group-hover:opacity-100 transition-all duration-300 transform group-hover:scale-[1.02]" 
+              <Image
+                src={image}
+                alt={`${title} Certificate`}
+                width={800}
+                height={600}
+                sizes="(max-width: 768px) 100vw, 33vw"
+                className="w-full h-auto object-cover opacity-80 group-hover:opacity-100 transition-all duration-300 transform group-hover:scale-[1.02]"
               />
             </div>
           )}
@@ -193,7 +195,7 @@ export default function CinematicAchievements() {
       className="absolute inset-0 w-full overflow-y-auto overflow-x-hidden text-white pointer-events-auto"
       style={{ paddingTop: "120px", paddingBottom: "120px" }}
     >
-      <div className="relative z-10 max-w-7xl mx-auto flex flex-col lg:flex-row gap-16 lg:gap-24" style={{ paddingLeft: "44px", paddingRight: "44px" }}>
+      <div className="relative z-10 max-w-7xl mx-auto flex flex-col lg:flex-row gap-16 lg:gap-24 px-6 md:px-11">
         
         {/* ─── LEFT PANE: EDITORIAL INTRO ────────────────────────────────────────── */}
         <div className="lg:w-1/3 lg:sticky lg:top-[120px] lg:self-start">

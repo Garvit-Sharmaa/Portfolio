@@ -62,7 +62,6 @@ export default function CinematicHero({ onNavigate }: { onNavigate?: (view: stri
             maxWidth: "280px",
             margin: "0 0 32px 0",
             whiteSpace: "normal",
-            userSelect: "none",
           }}
         >
           I build intelligent, scalable and impactful digital experiences with

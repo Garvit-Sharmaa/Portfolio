@@ -22,23 +22,23 @@ export default function RelatedProjects({ currentSlug }: RelatedProjectsProps) {
           <Link
             key={project.slug}
             href={`/projects/${project.slug}`}
-            className="group block p-4 bg-surface1 border border-border-subtle rounded-lg hover:border-teal transition-colors interactive focus:ring-2 focus:ring-teal focus:outline-none"
+            className="group block p-4 bg-surface1 border border-border-subtle rounded-lg hover:border-accent transition-colors interactive focus:ring-2 focus:ring-accent focus:outline-none"
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-sm font-medium text-foreground group-hover:text-teal transition-colors">
+                <p className="text-sm font-medium text-foreground group-hover:text-accent transition-colors">
                   {project.title}
                 </p>
                 <p className="text-xs font-mono text-foreground/40 mt-0.5">
                   {project.subtitle}
                 </p>
               </div>
-              <ArrowRight className="w-4 h-4 text-foreground/30 group-hover:text-teal group-hover:translate-x-0.5 transition-all mt-0.5 shrink-0" strokeWidth={1.5} />
+              <ArrowRight className="w-4 h-4 text-foreground/30 group-hover:text-accent group-hover:translate-x-0.5 transition-all mt-0.5 shrink-0" strokeWidth={1.5} />
             </div>
             {/* Shared concepts as micro-tags */}
             <div className="flex flex-wrap gap-1 mt-3">
               {project.concepts.slice(0, 3).map((concept) => (
-                <span key={concept} className="px-1.5 py-0.5 text-[10px] font-mono bg-teal/5 border border-teal/15 rounded text-teal/70">
+                <span key={concept} className="px-1.5 py-0.5 text-[10px] font-mono bg-accent/5 border border-accent/15 rounded text-accent/80">
                   {concept}
                 </span>
               ))}

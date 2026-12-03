@@ -30,6 +30,38 @@ const fuseOptions: IFuseOptions<Project> = {
 
 const fuse = new Fuse(projectsData, fuseOptions);
 
+const allTechTagNames = Array.from(
+  new Set(projectsData.flatMap((p) => p.tech))
+);
+
+const tagFuse = new Fuse(allTechTagNames, { threshold: 0.4 });
+
+const titleFuse = new Fuse(projectsData, {
+  keys: ["title", "slug"],
+  threshold: 0.4,
+  includeScore: true,
+});
+
+const knowledgeFuse = new Fuse(_knowledgeData, {
+  keys: [
+    { name: "keywords", weight: 2.0 },
+    { name: "question", weight: 1.0 },
+  ],
+  threshold: 0.4,
+  ignoreLocation: true,
+});
+
+const deepFuse = new Fuse(projectsData, {
+  keys: [
+    { name: "title", weight: 3.0 },
+    { name: "tech", weight: 2.0 },
+    { name: "subtitle", weight: 1.0 },
+    { name: "problem", weight: 1.0 },
+  ],
+  threshold: 0.5,
+  ignoreLocation: true,
+});
+
 /**
  * Performs a weighted fuzzy search across the entire knowledge graph.
  * Returns projects ranked by relevance. Zero API calls.
@@ -155,15 +187,11 @@ export async function processQuery(query: string): Promise<AIResponse> {
     };
   }
 
-  // 1.2 Education Intent
-  if (q.match(/\b(education|school|college|university|degree|study|studied|graduated|academic|btech|bachelor|grades)\b/)) {
-    return {
-      text: "Garvit has a strong academic foundation in Computer Science and Engineering. However, his true expertise comes from engineering complex, production-grade systems from scratch rather than just academic theory."
-    };
-  }
-
-  // 1.3 Contact / Hire Intent
-  if (q.match(/\b(contact|email|hire|resume|cv|reach him|phone|get in touch|message him|call him|talk to him|employ)\b/)) {
+  // 1.2 Contact / Reach Out Intent (leave "why hire" queries to the knowledge base)
+  if (
+    q.match(/\b(contact|email|resume|cv|reach him|phone|get in touch|message him|call him|talk to him|employ)\b/) ||
+    (q.match(/\bhire\b/) && !q.match(/\bwhy\b/))
+  ) {
     return {
       text: "You can reach Garvit directly via email at **garvitsharmaa015@gmail.com**. He is always open to discussing complex engineering roles, AI infrastructure, or full-stack architectural challenges. You can also connect with him on his LinkedIn or GitHub profiles linked in the navigation bar."
     };
@@ -200,15 +228,10 @@ export async function processQuery(query: string): Promise<AIResponse> {
 
   // 2. Tech Search Intent
   const techMatch = q.match(/(?:with|using|in|about)\s+([a-zA-Z0-9.\-\+]+)/);
-  if (techMatch || q.includes("react") || q.includes("typescript") || q.includes("python") || q.includes("go") || q.includes("node")) {
-    const extractedTech = techMatch ? techMatch[1] : q.replace(/[^a-zA-Z0-9\s]/g, '').split(' ').find(w => ['react', 'typescript', 'python', 'go', 'node', 'nextjs', 'kubernetes', 'docker'].includes(w)) || q;
-    
-    // Clean and normalize
-    const rawTech = extractedTech.trim();
-    // Fuzzy search the tech against known tags
-    const allTags = getAllTechTags().map(t => t.tag);
-    const fuseTags = new Fuse(allTags, { threshold: 0.4 });
-    const tagResults = fuseTags.search(rawTech);
+  const directTechMatch = q.match(/\b(react|typescript|next\.?js|nestjs|node\.?js|node|postgresql|mongodb|redis|socket\.?io|websocket|webrtc|livekit|yjs|crdt|stripe|bullmq|qstash|zustand|express|gemini|openai)\b/);
+  if (techMatch || directTechMatch) {
+    const rawTech = (directTechMatch ? directTechMatch[1] : techMatch![1]).trim();
+    const tagResults = tagFuse.search(rawTech);
     
     if (tagResults.length > 0) {
       const bestTech = tagResults[0].item;
@@ -234,66 +257,45 @@ export async function processQuery(query: string): Promise<AIResponse> {
     .replace(/\s+/g, ' ')
     .trim();
 
-  const titleSearch = new Fuse(projectsData, { keys: ["title", "slug"], threshold: 0.4 });
-  const projResults = titleSearch.search(cleanQ);
-  
-  if (projResults.length > 0 && projResults[0].score! < 0.45) {
-    const project = projResults[0].item;
-    const related = getRelated(project.slug, 1);
+  if (cleanQ) {
+    const projResults = titleFuse.search(cleanQ);
     
-    return {
-      text: `**${project.title}** is a ${project.subtitle}. The primary challenge was addressing how "${project.problem.substring(0, 50)}...". \n\nIf you are interested in this architecture, you might also want to look at similar systems I've built:`,
-      projects: [project, ...related]
-    };
-  }
-
-  // 4. JSON RAG Knowledge Base Search
-  const knowledgeSearch = new Fuse(_knowledgeData, {
-    keys: [
-      { name: "keywords", weight: 2.0 },
-      { name: "question", weight: 1.0 }
-    ],
-    threshold: 0.4,
-    ignoreLocation: true
-  });
-  
-  const ragResults = knowledgeSearch.search(cleanQ);
-  if (ragResults.length > 0) {
-    return {
-      text: ragResults[0].item.answer
-    };
-  }
-
-  // 5. Fallback Semantic Search (using the cleaned query)
-  const fallbackResults = search(cleanQ);
-  if (fallbackResults.length > 0) {
-    return {
-      text: "Based on my semantic analysis of the codebase and project documentation, these systems best match your query:",
-      projects: fallbackResults.slice(0, 3)
-    };
-  }
-
-  // 6. Deep Project Scan (Aggressive Ultimate Fallback)
-  // If the query failed all heuristics, aggressively scan all project descriptions and tech stacks for ANY matching word.
-  if (cleanQ.length > 3) {
-    const deepSearch = new Fuse(projectsData, {
-      keys: [
-        { name: "title", weight: 3.0 },
-        { name: "tech", weight: 2.0 },
-        { name: "subtitle", weight: 1.0 },
-        { name: "problem", weight: 1.0 }
-      ],
-      threshold: 0.5,
-      ignoreLocation: true,
-      useExtendedSearch: true
-    });
-    
-    const deepResults = deepSearch.search(cleanQ);
-    if (deepResults.length > 0) {
+    if (projResults.length > 0 && (projResults[0].score ?? 1) < 0.45) {
+      const project = projResults[0].item;
+      const related = getRelated(project.slug, 1);
+      
       return {
-        text: `I couldn't confidently parse your exact intent, but I found some systems related to "${cleanQ}":`,
-        projects: deepResults.slice(0, 2).map(r => r.item)
+        text: `**${project.title}** is a ${project.subtitle}. The primary challenge was addressing how "${project.problem.substring(0, 50)}...". \n\nIf you are interested in this architecture, you might also want to look at similar systems I've built:`,
+        projects: [project, ...related]
       };
+    }
+
+    // 4. JSON RAG Knowledge Base Search
+    const ragResults = knowledgeFuse.search(cleanQ);
+    if (ragResults.length > 0) {
+      return {
+        text: ragResults[0].item.answer
+      };
+    }
+
+    // 5. Fallback Semantic Search (using the cleaned query)
+    const fallbackResults = search(cleanQ);
+    if (fallbackResults.length > 0) {
+      return {
+        text: "Based on my semantic analysis of the codebase and project documentation, these systems best match your query:",
+        projects: fallbackResults.slice(0, 3)
+      };
+    }
+
+    // 6. Deep Project Scan (Aggressive Ultimate Fallback)
+    if (cleanQ.length > 3) {
+      const deepResults = deepFuse.search(cleanQ);
+      if (deepResults.length > 0) {
+        return {
+          text: `I couldn't confidently parse your exact intent, but I found some systems related to "${cleanQ}":`,
+          projects: deepResults.slice(0, 2).map(r => r.item)
+        };
+      }
     }
   }
 

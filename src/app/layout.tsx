@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, JetBrains_Mono, Playfair_Display } from "next/font/google";
-import { Analytics } from "@vercel/analytics/react";
+import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
@@ -19,7 +19,7 @@ const playfair = Playfair_Display({
   subsets: ["latin"],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://garvitbhardwaj.com";
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://garvitbhardwaj.com").replace(/\/+$/, "");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -33,6 +33,7 @@ export const metadata: Metadata = {
     description: "I engineer production-grade AI and full-stack systems. No tutorials. No toy datasets.",
     url: siteUrl,
     siteName: "Garvit Bhardwaj Portfolio",
+    images: [{ url: "/avatar_clean.png", alt: "Garvit Bhardwaj — AI & Full-Stack Engineer" }],
     locale: "en_US",
     type: "website",
   },
@@ -40,6 +41,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Garvit Bhardwaj | AI & Full-Stack Engineer",
     description: "I engineer production-grade AI and full-stack systems.",
+    images: ["/avatar_clean.png"],
   },
 };
 

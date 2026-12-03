@@ -58,7 +58,7 @@ const getTechIcon = (tech: string) => {
 type ModuleProps = {
   number: string;
   title: string;
-  evidence: { text: string; project?: string }[];
+  evidence: { text: string; project?: string; externalUrl?: string }[];
   tech: string[];
   isHovered: boolean;
   onHover: () => void;
@@ -122,24 +122,47 @@ function CapabilityModule({ number, title, evidence, tech, isHovered, onHover, o
                 {item.text}
               </p>
               {item.project && (
-                <Link
-                  href={`/projects/${item.project.toLowerCase().replace(/ /g, '-')}`}
-                  className="mt-2 w-fit group/link hover:text-white"
-                  style={{
-                    fontSize: "9px",
-                    fontWeight: 600,
-                    letterSpacing: "0.15em",
-                    textTransform: "uppercase",
-                    color: isHovered ? "#E53E3E" : "rgba(255,255,255,0.25)",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "4px",
-                    transition: "color 0.3s",
-                    cursor: "pointer"
-                  }}
-                >
-                  [ VIEW PROJECT: {item.project} ] <ArrowUpRight size={10} className="transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
-                </Link>
+                item.externalUrl ? (
+                  <a
+                    href={item.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 w-fit group/link hover:text-white"
+                    style={{
+                      fontSize: "9px",
+                      fontWeight: 600,
+                      letterSpacing: "0.15em",
+                      textTransform: "uppercase",
+                      color: isHovered ? "#E53E3E" : "rgba(255,255,255,0.25)",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "4px",
+                      transition: "color 0.3s",
+                      cursor: "pointer"
+                    }}
+                  >
+                    [ VIEW PROJECT: {item.project} ] <ArrowUpRight size={10} className="transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+                  </a>
+                ) : (
+                  <Link
+                    href={`/projects/${item.project.toLowerCase().replace(/ /g, '-')}`}
+                    className="mt-2 w-fit group/link hover:text-white"
+                    style={{
+                      fontSize: "9px",
+                      fontWeight: 600,
+                      letterSpacing: "0.15em",
+                      textTransform: "uppercase",
+                      color: isHovered ? "#E53E3E" : "rgba(255,255,255,0.25)",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "4px",
+                      transition: "color 0.3s",
+                      cursor: "pointer"
+                    }}
+                  >
+                    [ VIEW PROJECT: {item.project} ] <ArrowUpRight size={10} className="transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+                  </Link>
+                )
               )}
             </div>
           </div>
@@ -191,7 +214,7 @@ export default function CinematicCapabilities() {
       title: "Frontend Engineering",
       evidence: [
         { text: "Engineered ultra-low latency typing interface achieving <5ms input delay by optimizing React render cycles.", project: "KEYSTRA" },
-        { text: "Developed cinematic Virtual Camera architecture with hardware-accelerated Framer Motion transitions.", project: "PROJECT AURA" },
+        { text: "Developed cinematic Virtual Camera architecture with hardware-accelerated Framer Motion transitions.", project: "PROJECT AURA", externalUrl: "https://github.com/Garvit-Sharmaa/Portfolio" },
         { text: "Integrated real-time Yjs CRDT collaborative editing and LiveKit WebRTC video routing for 100+ concurrent users.", project: "STUDYSYNC" }
       ],
       tech: ["React", "Next.js", "TypeScript", "Framer Motion", "WebRTC", "CRDTs"]
@@ -228,7 +251,7 @@ export default function CinematicCapabilities() {
       title: "Design & Product",
       evidence: [
         { text: "Architected end-to-end UX for medical professionals focusing on high-contrast accessibility in adverse conditions.", project: "AD ASTRA" },
-        { text: "Designed premium, editorial UI systems focusing on kinetic typography and micro-interactions.", project: "PROJECT AURA" }
+        { text: "Designed premium, editorial UI systems focusing on kinetic typography and micro-interactions.", project: "PROJECT AURA", externalUrl: "https://github.com/Garvit-Sharmaa/Portfolio" }
       ],
       tech: ["Figma", "UX Thinking", "Design Systems", "Motion Design", "Accessibility"]
     }
@@ -244,7 +267,7 @@ export default function CinematicCapabilities() {
       className="absolute inset-0 w-full overflow-y-auto overflow-x-hidden text-white pointer-events-auto"
       style={{ paddingTop: "120px", paddingBottom: "120px" }}
     >
-      <div className="relative z-10 max-w-7xl mx-auto flex flex-col lg:flex-row gap-16 lg:gap-24" style={{ paddingLeft: "44px", paddingRight: "44px" }}>
+      <div className="relative z-10 max-w-7xl mx-auto flex flex-col lg:flex-row gap-16 lg:gap-24 px-6 md:px-11">
         
         {/* ─── LEFT PANE: EDITORIAL INTRO ────────────────────────────────────────── */}
         <div className="lg:w-1/3">

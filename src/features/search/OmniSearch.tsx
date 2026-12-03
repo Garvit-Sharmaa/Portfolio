@@ -22,12 +22,21 @@ export default function OmniSearch() {
     if (!pathname) return;
     const label = pathname === "/" ? "Home (Terminal)" : pathname.replace("/projects/", "").replace(/-/g, " ");
     const entry = { label, href: pathname };
-    // Use a timeout to defer the setState call out of the effect body
     const timer = setTimeout(() => {
-      setRecent((prev) => {
-        const filtered = prev.filter((r) => r.href !== pathname);
-        return [entry, ...filtered].slice(0, MAX_RECENT);
-      });
+      let stored: { label: string; href: string }[] = [];
+      try {
+        const raw = window.sessionStorage.getItem("aura-recent-pages");
+        if (raw) stored = JSON.parse(raw);
+      } catch {
+        // Ignore storage access errors
+      }
+      const next = [entry, ...stored.filter((r) => r.href !== pathname)].slice(0, MAX_RECENT);
+      try {
+        window.sessionStorage.setItem("aura-recent-pages", JSON.stringify(next));
+      } catch {
+        // Ignore storage write errors
+      }
+      setRecent(next);
     }, 0);
     return () => clearTimeout(timer);
   }, [pathname]);
@@ -103,11 +112,11 @@ export default function OmniSearch() {
                     autoFocus
                   />
                   {query && (
-                    <button onClick={() => setQuery("")} className="text-foreground/30 hover:text-foreground interactive p-1 rounded-md mr-1">
+                    <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="text-foreground/30 hover:text-foreground interactive p-1 rounded-md mr-1">
                       <X className="w-3.5 h-3.5" />
                     </button>
                   )}
-                  <button onClick={() => { setOpen(false); setQuery(""); }} className="text-foreground/30 hover:text-foreground interactive p-1 rounded-md">
+                  <button type="button" aria-label="Close search" onClick={() => { setOpen(false); setQuery(""); }} className="text-foreground/30 hover:text-foreground interactive p-1 rounded-md">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
@@ -125,7 +134,7 @@ export default function OmniSearch() {
                           key={project.id}
                           value={project.slug}
                           onSelect={() => runCommand(() => router.push(`/projects/${project.slug}`))}
-                          className="flex items-start gap-3 px-3 py-3 mt-1 text-sm text-foreground/90 rounded-md cursor-pointer aria-selected:bg-surface2 aria-selected:text-teal transition-colors"
+                          className="flex items-start gap-3 px-3 py-3 mt-1 text-sm text-foreground/90 rounded-md cursor-pointer aria-selected:bg-surface2 aria-selected:text-accent transition-colors"
                         >
                           <FolderKanban className="w-4 h-4 mt-0.5 shrink-0" strokeWidth={1.5} />
                           <div className="flex flex-col min-w-0">
@@ -133,7 +142,7 @@ export default function OmniSearch() {
                             <span className="text-xs text-foreground/40 font-mono truncate">{project.subtitle}</span>
                             <div className="flex gap-1 mt-1 flex-wrap">
                               {project.tech.slice(0, 3).map((t) => (
-                                <span key={t} className="px-1.5 py-0.5 bg-teal/10 text-teal/80 rounded text-[10px] font-mono border border-teal/20">{t}</span>
+                                <span key={t} className="px-1.5 py-0.5 bg-accent/10 text-accent/90 rounded text-[10px] font-mono border border-accent/20">{t}</span>
                               ))}
                             </div>
                           </div>
@@ -150,7 +159,7 @@ export default function OmniSearch() {
                           key={r.href}
                           value={`recent-${r.href}`}
                           onSelect={() => runCommand(() => router.push(r.href))}
-                          className="flex items-center gap-2 px-3 py-2.5 mt-0.5 text-sm text-foreground/70 rounded-md cursor-pointer aria-selected:bg-surface2 aria-selected:text-teal transition-colors"
+                          className="flex items-center gap-2 px-3 py-2.5 mt-0.5 text-sm text-foreground/70 rounded-md cursor-pointer aria-selected:bg-surface2 aria-selected:text-accent transition-colors"
                         >
                           <Clock className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
                           <span className="capitalize">{r.label}</span>
@@ -165,9 +174,10 @@ export default function OmniSearch() {
                       <div className="flex flex-wrap gap-2 px-3 py-2">
                         {techTags.map(({ tag }) => (
                           <button
+                            type="button"
                             key={tag}
                             onClick={() => setQuery(tag)}
-                            className="px-2.5 py-1 text-xs font-mono bg-surface2 border border-border-subtle rounded-md text-foreground/60 hover:border-teal hover:text-teal transition-colors interactive flex items-center gap-1"
+                            className="px-2.5 py-1 text-xs font-mono bg-surface2 border border-border-subtle rounded-md text-foreground/60 hover:border-accent hover:text-accent transition-colors interactive flex items-center gap-1 cursor-pointer"
                           >
                             <Tag className="w-3 h-3" />
                             {tag}
@@ -183,7 +193,7 @@ export default function OmniSearch() {
                       <Command.Item
                         value="home"
                         onSelect={() => runCommand(() => router.push("/"))}
-                        className="flex items-center gap-2 px-3 py-3 mt-1 text-sm text-foreground/90 rounded-md cursor-pointer aria-selected:bg-surface2 aria-selected:text-teal transition-colors"
+                        className="flex items-center gap-2 px-3 py-3 mt-1 text-sm text-foreground/90 rounded-md cursor-pointer aria-selected:bg-surface2 aria-selected:text-accent transition-colors"
                       >
                         <Terminal className="w-4 h-4" strokeWidth={1.5} />
                         Home (Terminal)
@@ -191,7 +201,7 @@ export default function OmniSearch() {
                       <Command.Item
                         value="contact"
                         onSelect={() => runCommand(() => router.push("/#contact"))}
-                        className="flex items-center gap-2 px-3 py-3 text-sm text-foreground/90 rounded-md cursor-pointer aria-selected:bg-surface2 aria-selected:text-teal transition-colors"
+                        className="flex items-center gap-2 px-3 py-3 text-sm text-foreground/90 rounded-md cursor-pointer aria-selected:bg-surface2 aria-selected:text-accent transition-colors"
                       >
                         <FileText className="w-4 h-4" strokeWidth={1.5} />
                         Contact & Interview
@@ -207,7 +217,7 @@ export default function OmniSearch() {
                   <span><kbd className="font-sans px-1.5 py-0.5 rounded bg-surface1 border border-border-subtle">↑</kbd> <kbd className="font-sans px-1.5 py-0.5 rounded bg-surface1 border border-border-subtle">↓</kbd> to navigate</span>
                   <span><kbd className="font-sans px-1.5 py-0.5 rounded bg-surface1 border border-border-subtle">Enter</kbd> to select</span>
                 </div>
-                <span className="text-teal/60">IEE v1.0</span>
+                <span className="text-accent/70">IEE v1.0</span>
               </div>
             </motion.div>
           </div>

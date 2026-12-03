@@ -1,10 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
 import projectsData from "@/content/projects.json";
 import type { Project } from "@/types";
 import { ArrowUpRight, Mail } from "lucide-react";
-import Image from "next/image";
 
 export default function BentoGrid() {
   const projects = projectsData as Project[];
